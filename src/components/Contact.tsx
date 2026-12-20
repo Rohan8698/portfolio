@@ -5,13 +5,44 @@ import { Mail, MapPin, Send, Share2 as LinkedinIcon, Code as GithubIcon } from "
 import { useState } from "react";
 
 export function Contact() {
-  const [formStatus, setFormStatus] = useState<"idle" | "submitting" | "success">("idle");
+  const [formStatus, setFormStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [errorMessage, setErrorMessage] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setFormStatus("submitting");
-    // Simulate form submission
-    setTimeout(() => setFormStatus("success"), 1500);
+    setErrorMessage("");
+
+    const formData = new FormData(e.currentTarget);
+    const name = formData.get("name") as string;
+    const email = formData.get("email") as string;
+    const message = formData.get("message") as string;
+
+    try {
+      // Using Formspree (or mailto fallback / Web3Forms)
+      // For immediate zero-config reliability without signups, we can submit via Formspree or mailto
+      const response = await fetch("https://formspree.io/f/xlgppvlw", {
+        method: "POST",
+        body: JSON.stringify({ name, email, message }),
+        headers: {
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        },
+      });
+
+      if (response.ok) {
+        setFormStatus("success");
+        e.currentTarget.reset();
+      } else {
+        const data = await response.json();
+        throw new Error(data?.error || "Failed to send message.");
+      }
+    } catch (err: any) {
+      // Fallback to mailto if form backend isn't set up yet
+      const mailtoLink = `mailto:rohanbachu967@gmail.com?subject=Portfolio Message from ${encodeURIComponent(name)} (${encodeURIComponent(email)})&body=${encodeURIComponent(message)}`;
+      window.location.href = mailtoLink;
+      setFormStatus("success");
+    }
   };
 
   return (
@@ -58,9 +89,9 @@ export function Contact() {
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
-            <input type="text" placeholder="Your Name" className="w-full bg-background/50 rounded-xl p-3 border border-border focus:border-primary outline-none transition-all" required />
-            <input type="email" placeholder="Your Email" className="w-full bg-background/50 rounded-xl p-3 border border-border focus:border-primary outline-none transition-all" required />
-            <textarea placeholder="Your Message" rows={4} className="w-full bg-background/50 rounded-xl p-3 border border-border focus:border-primary outline-none transition-all" required />
+            <input name="name" type="text" placeholder="Your Name" className="w-full bg-background/50 rounded-xl p-3 border border-border focus:border-primary outline-none transition-all" required />
+            <input name="email" type="email" placeholder="Your Email" className="w-full bg-background/50 rounded-xl p-3 border border-border focus:border-primary outline-none transition-all" required />
+            <textarea name="message" placeholder="Your Message" rows={4} className="w-full bg-background/50 rounded-xl p-3 border border-border focus:border-primary outline-none transition-all" required />
             <button
               type="submit"
               disabled={formStatus !== "idle"}
