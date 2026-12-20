@@ -36,10 +36,10 @@ export function Contact() {
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
-            <div className="flex items-center gap-4 text-muted-foreground">
+            <a href="mailto:rohanbachu967@gmail.com" className="flex items-center gap-4 text-muted-foreground hover:text-primary transition-colors">
               <Mail className="w-6 h-6 text-primary" />
-              <span>rohanbachu.dev@email.com</span>
-            </div>
+              <span>rohanbachu967@gmail.com</span>
+            </a>
             <div className="flex items-center gap-4 text-muted-foreground">
               <MapPin className="w-6 h-6 text-primary" />
               <span>Hyderabad, India</span>
