@@ -38,6 +38,7 @@ const experiences = [
 ];
 
 const certifications = [
+  { name: "Generative AI Applications", issuer: "IBM (Coursera)", icon: Brain },
   { name: "Programming Fundamentals", issuer: "Duke University (Coursera)", icon: Award },
   { name: "Python Programming Essentials", issuer: "Rice University (Coursera)", icon: Award },
   { name: "Introduction to Python", issuer: "University of Pennsylvania (Coursera)", icon: Award },
